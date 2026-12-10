@@ -1852,5 +1852,129 @@ window.V2={migrate:migrate,renderExceptions:renderExceptions,renderPenalties:ren
 })();
 
 </script>
+<script>
+/* ===== v3: الجهاز + السحب التلقائي من الأداة المحلية ===== */
+(function(){
+function el(id){return document.getElementById(id)}
+function pad(n){return (n<10?'0':'')+n}
+var LOCAL_HOST=(location.hostname==='127.0.0.1'||location.hostname==='localhost');
+var API=LOCAL_HOST?(''):'http://127.0.0.1:8765';
+var online=false, lastSync='', timer=null, polling=false;
+
+var CSS='.devcard{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}'
+ +'.devcard>div{display:flex;flex-direction:column;gap:5px}'
+ +'.devcard label{font-size:13px;color:var(--mu)}'
+ +'.devcard input{font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;direction:ltr;text-align:center;width:120px}'
+ +'.devnote{background:var(--amber-l);color:var(--amber);border:1px solid #f0dcb0;border-radius:10px;padding:11px 14px;font-size:14.5px;margin:12px 0 0;line-height:1.65}'
+ +'.devok{background:var(--ok-l);color:var(--ok);border:1px solid #cfe8d8;border-radius:10px;padding:11px 14px;font-size:14.5px;margin:12px 0 0;line-height:1.65}';
+
+function style(){var s=document.createElement('style');s.textContent=CSS;document.head.appendChild(s)}
+
+function card(){
+  var host=el('settings'); if(!host||el('devBox'))return;
+  var box=document.createElement('div'); box.className='card'; box.id='devBox';
+  box.innerHTML='<h2>جهاز البصمة والسحب التلقائي</h2>'
+   +'<div class="devcard">'
+   +'<div><label>IP الجهاز</label><input id="dvIp" placeholder="192.168.1.100"></div>'
+   +'<div><label>البورت</label><input id="dvPort" type="number" value="4370"></div>'
+   +'<div><label>مفتاح الاتصال (Comm Key)</label><input id="dvKey" type="number" placeholder="0"></div>'
+   +'<div><label>كل كام دقيقة</label><input id="dvInt" type="number" min="1" max="240" value="5"></div>'
+   +'<div><button class="btn sm" id="dvSave">حفظ وربط</button></div>'
+   +'<div><button class="btn sec sm" id="dvNow">اسحب دلوقتي</button></div>'
+   +'</div>'
+   +'<div id="dvState" class="devnote">بجرّب أوصل للأداة المحلية...</div>';
+  host.insertBefore(box, host.firstChild);
+}
+
+function setState(kind,html){
+  var d=el('dvState'); if(!d)return;
+  d.className=(kind==='ok'?'devok':'devnote'); d.innerHTML=html;
+}
+
+function cfgGet(){try{return JSON.parse(localStorage.getItem('att-pull')||'{}')}catch(e){return{}}}
+function cfgSet(o){try{localStorage.setItem('att-pull',JSON.stringify(o))}catch(e){}}
+
+function fillFields(){
+  var c=cfgGet();
+  if(el('dvIp'))el('dvIp').value=c.ip||'';
+  if(el('dvPort'))el('dvPort').value=c.port||4370;
+  if(el('dvInt'))el('dvInt').value=c.interval||5;
+  if(el('dvKey'))el('dvKey').value=c.key||'';
+}
+
+function merge(rows){
+  var have={}; S.punches.forEach(function(p){have[p.c+'|'+p.t]=1});
+  var added=0, codes={};
+  rows.forEach(function(r){
+    var c=String(r.c),k=c+'|'+r.t;
+    if(have[k])return; have[k]=1;
+    S.punches.push({c:c,t:r.t}); added++; codes[c]=1;
+  });
+  Object.keys(codes).forEach(function(c){
+    if(!S.emps.some(function(e){return String(e.code)===c})){
+      var u=(window.__devUsers||[]).filter(function(x){return String(x.c)===c})[0];
+      S.emps.push({code:c,name:(u&&u.name)||('موظف '+c),dept:'',shift:S.shifts[0].id});
+    }
+  });
+  if(added){
+    if(window.V2&&V2.audit)V2.audit('سحب تلقائي',added+' بصمة جديدة من الجهاز');
+    save(); MCACHE={}; refresh();
+    renderEmployees();renderDaily();renderMonthly();renderGrid();renderPerms();
+    if(window.V2){V2.renderExceptions();V2.renderPenalties();}
+  }
+  return added;
+}
+
+function status(msg,ok){
+  var t=lastSync?('آخر سحب: '+lastSync):'';
+  if(ok) setState('ok','الأداة المحلية شغالة. السحب التلقائي مفعّل. '+(msg||'')+(t?(' · '+t):''));
+  else setState('note',msg||'الأداة مش شغالة.');
+}
+
+function pull(){
+  if(polling)return; polling=true;
+  fetch(API+'/api/punches',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+    online=true;
+    window.__devUsers=j.users||[];
+    lastSync=j.last_sync||lastSync;
+    var added=merge(j.punches||[]);
+    var extra=added?(' · نزلت '+added+' بصمة جديدة'):' · مفيش جديد';
+    status((j.msg||'')+extra,true);
+  }).catch(function(){
+    online=false;
+    status(LOCAL_HOST
+      ?'مش لاقي الأداة المحلية. شغّل RUN-local.bat عشان السحب التلقائي يشتغل. البرنامج شغال عادي بالاستيراد اليدوي من الملف.'
+      :'السحب التلقائي متاح في النسخة المحلية بس (اللي بتفتح من الأداة على 127.0.0.1). هنا تقدر تستورد ملف البصمات يدوي من صفحة استيراد البصمات.',false);
+  }).then(function(){polling=false});
+}
+
+function bind(){
+  if(el('dvSave'))el('dvSave').onclick=function(){
+    var o={ip:(el('dvIp').value||'').trim(),port:+el('dvPort').value||4370,
+           interval:+el('dvInt').value||5,key:(el('dvKey').value||'').trim()};
+    cfgSet(o);
+    fetch(API+'/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)})
+      .then(function(r){return r.json()}).then(function(){pull()})
+      .catch(function(){status(LOCAL_HOST?'الإعدادات اتخزنت في المتصفح، بس الأداة مش شغالة عشان تستلمها.':'الإعدادات بتتظبط من النسخة المحلية.',false)});
+  };
+  if(el('dvNow'))el('dvNow').onclick=function(){
+    setState('note','بسحب من الجهاز دلوقتي...');
+    fetch(API+'/api/pull',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
+      .then(function(r){return r.json()}).then(function(){pull()})
+      .catch(function(){status(LOCAL_HOST?'الأداة مش شغالة. شغّل RUN-local.bat الأول.':'السحب الفوري متاح في النسخة المحلية.',false)});
+  };
+}
+
+function boot(){
+  style(); card(); fillFields(); bind();
+  pull();
+  if(timer)clearInterval(timer);
+  timer=setInterval(pull,30000);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot); else boot();
+window.V3={pull:pull,merge:merge,isOnline:function(){return online}};
+})();
+
+</script>
 </body>
 </html>
