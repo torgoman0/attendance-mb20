@@ -139,6 +139,8 @@ input.inl[type=time]{width:110px}
   <button data-s="monthly">كشف الشهر</button>
   <button data-s="grid">شفتات الشهر</button>
   <button data-s="perms">الأذونات</button>
+  <button data-s="exceptions">الاستثناءات</button>
+  <button data-s="penalties">الجزاءات</button>
   <button data-s="settings">الإعدادات</button>
  </nav>
  <div class="foot">البيانات المحفوظة هنا تجريبية. ملف الجهاز الحقيقي يُستورد من الشاشة الأولى.</div>
@@ -328,7 +330,86 @@ input.inl[type=time]{width:110px}
   <p style="margin:0 0 10px;color:var(--mu);font-size:15px">هذا الملف يقرأ ملفاً جاهزاً. السحب المباشر من الجهاز على الشبكة يتم ببرنامج صغير منفصل <b style="color:var(--tx)">zk-pull.py</b> ينتج نفس الملف الذي تستورده هنا.</p>
   <div class="warn">لوحة الجهاز: فعّل <b>Comm</b> وحدد <b>IP</b> و<b>Port 4370</b> و<b>Comm Key</b>. البرنامج يقرأ نفس الإعدادات من سطر واحد أعلى الملف.</div>
  </div>
+
+ <div class="card">
+  <h2>سياسة الحساب (المرحلة ٢)</h2>
+  <div class="map" style="grid-template-columns:repeat(3,1fr)">
+   <div><label>تقريب البصمات</label><select id="vRoundMode"><option value="none">بدون تقريب</option><option value="nearest">لأقرب فترة</option><option value="up">لفوق</option><option value="down">لتحت</option></select></div>
+   <div><label>مدة الفترة (دقيقة)</label><input id="vRoundStep" type="number" min="1" max="60" value="5" style="width:100%;font:inherit;padding:9px 11px;border:1px solid var(--bd);border-radius:8px"></div>
+   <div><label>سماح قبل التقريب (دقيقة)</label><input id="vRoundGrace" type="number" min="0" max="30" value="0" style="width:100%;font:inherit;padding:9px 11px;border:1px solid var(--bd);border-radius:8px"></div>
+   <div><label>طريقة حساب ساعات العمل</label><select id="vPairMode"><option value="firstLast">أول بصمة لآخر بصمة (مع خصم الراحة)</option><option value="pairs">مجموع أزواج الدخول والخروج</option></select></div>
+   <div><label>حساب الإضافي</label><select id="vOtEnabled"><option value="1">مفعّل</option><option value="0">موقوف</option></select></div>
+   <div><label>حد أقصى للإضافي في اليوم (دقيقة، 0=بدون)</label><input id="vOtCap" type="number" min="0" max="600" value="0" style="width:100%;font:inherit;padding:9px 11px;border:1px solid var(--bd);border-radius:8px"></div>
+   <div><label>معامل الإضافي العادي</label><input id="vOtMultN" type="number" step="0.05" min="1" max="4" value="1" style="width:100%;font:inherit;padding:9px 11px;border:1px solid var(--bd);border-radius:8px"></div>
+   <div><label>معامل إضافي العطلة الرسمية</label><input id="vOtMultH" type="number" step="0.05" min="1" max="4" value="2" style="width:100%;font:inherit;padding:9px 11px;border:1px solid var(--bd);border-radius:8px"></div>
+   <div><label>معامل إضافي يوم الراحة</label><input id="vOtMultR" type="number" step="0.05" min="1" max="4" value="2" style="width:100%;font:inherit;padding:9px 11px;border:1px solid var(--bd);border-radius:8px"></div>
+   <div><label>الجزاءات</label><select id="vPenEnabled"><option value="1">مفعّلة</option><option value="0">موقوفة</option></select></div>
+   <div><label>كل كام دقيقة تأخير</label><input id="vPenLateMin" type="number" min="1" max="240" value="15" style="width:100%;font:inherit;padding:9px 11px;border:1px solid var(--bd);border-radius:8px"></div>
+   <div><label>خصم التأخير (يوم)</label><input id="vPenLateUnit" type="number" step="0.25" min="0" max="1" value="0.25" style="width:100%;font:inherit;padding:9px 11px;border:1px solid var(--bd);border-radius:8px"></div>
+   <div><label>كل كام دقيقة انصراف مبكر</label><input id="vPenEarlyMin" type="number" min="1" max="240" value="15" style="width:100%;font:inherit;padding:9px 11px;border:1px solid var(--bd);border-radius:8px"></div>
+   <div><label>خصم الانصراف المبكر (يوم)</label><input id="vPenEarlyUnit" type="number" step="0.25" min="0" max="1" value="0.25" style="width:100%;font:inherit;padding:9px 11px;border:1px solid var(--bd);border-radius:8px"></div>
+   <div><label>جدول رمضان</label><select id="vRamOn"><option value="1">مفعّل</option><option value="0">موقوف</option></select></div>
+   <div><label>من تاريخ</label><input id="vRamFrom" placeholder="2027-02-18" style="width:100%;font:inherit;padding:9px 11px;border:1px solid var(--bd);border-radius:8px;direction:ltr"></div>
+   <div><label>إلى تاريخ</label><input id="vRamTo" placeholder="2027-03-19" style="width:100%;font:inherit;padding:9px 11px;border:1px solid var(--bd);border-radius:8px;direction:ltr"></div>
+   <div><label>تقليل ساعات العمل (دقيقة)</label><input id="vRamMin" type="number" min="0" max="240" value="60" style="width:100%;font:inherit;padding:9px 11px;border:1px solid var(--bd);border-radius:8px"></div>
+  </div>
+  <div class="actions"><button class="btn sm" id="vSave">حفظ السياسات</button><span class="chip g" id="vSaved" style="display:none">تم الحفظ</span></div>
+ </div>
+ <div class="card">
+  <h2>إعدادات متقدمة لكل شفت</h2>
+  <div class="card tight" style="border:0;padding:0;overflow-x:auto">
+   <table><thead><tr><th>الشفت</th><th class="n">سماح تأخير</th><th class="n">سماح انصراف</th><th class="n">راحة (د)</th><th class="n">خصم الراحة بعد (د)</th><th class="n">حد نص اليوم (س)</th><th class="n">حد الغياب (س)</th><th class="n">قبل الوردية (د)</th><th class="n">بعد الوردية (د)</th><th class="n">حد إضافي/يوم</th></tr></thead><tbody id="vShiftAdv"></tbody></table>
+  </div>
+  <div class="tiny" style="margin-top:8px">حد نص اليوم وحد الغياب: 0 يعني استخدام القيمة العامة من فوق. قبل/بعد الوردية: قد إيه بدري أو متأخر البصمة تتحسب على الوردية دي.</div>
+ </div>
+ <div class="card">
+  <h2>الأعياد والنسخ الاحتياطي</h2>
+  <div class="actions">
+   <button class="btn sm" id="vSeed">إضافة قايمة الأعياد المصرية 2026</button>
+   <button class="btn sec sm" id="vBackup">تنزيل نسخة احتياطية</button>
+   <label class="btn sec sm" style="cursor:pointer;margin:0">استرجاع نسخة<input type="file" id="vRestore" accept=".json" style="display:none"></label>
+  </div>
+  <div class="card tight" style="border:0;padding:0;margin-top:12px">
+   <table><thead><tr><th class="n">الوقت</th><th>التعديل</th><th>التفاصيل</th></tr></thead><tbody id="vAudit"></tbody></table>
+  </div>
+ </div>
 </section>
+
+<section class="screen" id="exceptions">
+ <h1>الاستثناءات</h1>
+ <p class="lead">كل يوم فيه مشكلة: بصمة ناقصة، تأخير، انصراف مبكر، غياب، شغل في يوم راحة. الحالات الحرجة لازم تتحل قبل قفل الشهر.</p>
+ <div class="bar">
+  <select id="excDept"><option value="">كل الأقسام</option></select>
+  <select id="excSev"><option value="">كل الدرجات</option><option value="crit">حرج</option><option value="warn">تحذير</option><option value="info">ملاحظة</option></select>
+  <span class="count" id="excCnt"></span>
+ </div>
+ <div class="card tight">
+  <table><thead><tr><th class="n">التاريخ</th><th>الموظف</th><th>القسم</th><th>الدرجة</th><th>التفاصيل</th></tr></thead><tbody id="excRows"></tbody></table>
+ </div>
+</section>
+
+<section class="screen" id="penalties">
+ <h1>الجزاءات</h1>
+ <p class="lead">التأخير والانصراف المبكر بيتحولوا لخصم أيام حسب السياسة في الإعدادات. تقدر تضيف جزاء يدوي في أي وقت.</p>
+ <div class="bar"><span class="chip a" id="penTot"></span></div>
+ <div class="card tight">
+  <table><thead><tr><th>الموظف</th><th>القسم</th><th class="n">تأخير (د)</th><th class="n">مبكر (د)</th><th class="n">خصم (يوم)</th></tr></thead><tbody id="penRows"></tbody></table>
+ </div>
+ <div class="card">
+  <h2>جزاء يدوي</h2>
+  <div class="bar">
+   <select id="penEmp"></select>
+   <input class="dinput" id="penDate" placeholder="يوم/شهر/سنة">
+   <input id="penDays" type="number" step="0.25" min="0" value="0.25" style="width:110px;font:inherit;padding:9px 11px;border:1px solid var(--bd);border-radius:8px" placeholder="أيام">
+   <input id="penReason" placeholder="السبب" style="font:inherit;padding:9px 11px;border:1px solid var(--bd);border-radius:8px;width:240px">
+   <button class="btn sm" id="penAdd">إضافة</button>
+  </div>
+  <div class="card tight" style="border:0;padding:0">
+   <table><thead><tr><th class="n">التاريخ</th><th>الموظف</th><th class="n">أيام</th><th>السبب</th></tr></thead><tbody id="penList"></tbody></table>
+  </div>
+ </div>
+</section>
+
 </main>
 </div>
 
@@ -787,7 +868,7 @@ function parseMY(s){
   return {y:+m[2],m:mo};
 }
 function show(s){
-  ['import','employees','daily','monthly','grid','perms','settings','empfile'].forEach(function(k){$(k).classList.toggle('on',k===s)});
+  ['import','employees','daily','monthly','grid','perms','settings','empfile','exceptions','penalties'].forEach(function(k){var el=$(k);if(el)el.classList.toggle('on',k===s)});
   document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.s===s)});
   if(s==='employees')renderEmployees();
   if(s==='daily')renderDaily();
@@ -795,6 +876,8 @@ function show(s){
   if(s==='grid')renderGrid();
   if(s==='perms')renderPerms();
   if(s==='settings')renderSettings();
+  if(s==='exceptions'&&window.V2)window.V2.renderExceptions();
+  if(s==='penalties'&&window.V2)window.V2.renderPenalties();
 }
 function deptOptions(sel,cur){
   var ds={};S.emps.forEach(function(e){if(e.dept)ds[e.dept]=1});
@@ -1401,6 +1484,373 @@ window.APP={get S(){return S},get G(){return G},refresh:refresh,dayCalc:dayCalc,
   renderGrid:renderGrid,renderPerms:renderPerms,renderEmployees:renderEmployees,openEmp:openEmp,cycleShift:cycleShift,
   renderImport:renderImport,get CUR(){return CUR}};
 init();
+</script>
+<script>
+/* ===== v2: policies, exceptions, penalties, holidays, backup ===== */
+(function(){
+function pad2(n){return (n<10?'0':'')+n}
+function N(v){return Number(v||0)}
+function dkey(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}
+
+function migrate(){
+  var c=S.cfg=S.cfg||{};
+  function d(k,v){if(c[k]===undefined)c[k]=v}
+  d('roundMode','none'); d('roundStep',5); d('roundGrace',0);
+  d('pairMode','firstLast');
+  d('otEnabled',1); d('ot',15); d('otCapDay',0); d('otMultNormal',1); d('otMultHoliday',2); d('otMultRest',2);
+  d('penEnabled',0); d('penLateMin',15); d('penLateUnit',0.25); d('penEarlyMin',15); d('penEarlyUnit',0.25);
+  d('ramadanOn',0); d('ramadanFrom',''); d('ramadanTo',''); d('ramadanMin',60);
+  S.penalties=S.penalties||[]; S.audit=S.audit||[]; S.meta=S.meta||{};
+  (S.shifts||[]).forEach(function(s){
+    if(s.graceLate===undefined)s.graceLate=N(s.grace);
+    if(s.graceEarly===undefined)s.graceEarly=N(s.grace);
+    if(s.breakMin===undefined)s.breakMin=0;
+    if(s.breakAfter===undefined)s.breakAfter=360;
+    if(s.halfH===undefined)s.halfH=0;
+    if(s.absentH===undefined)s.absentH=0;
+    if(s.winBefore===undefined)s.winBefore=240;
+    if(s.winAfter===undefined)s.winAfter=240;
+    if(s.otMaxDay===undefined)s.otMaxDay=0;
+  });
+  (S.holidays||[]).forEach(function(h){if(h.recur===undefined)h.recur=false});
+}
+
+function audit(action,detail){
+  S.audit.unshift({ts:new Date().toISOString().slice(0,19).replace('T',' '),action:action,detail:detail||''});
+  if(S.audit.length>500)S.audit.length=500;
+}
+
+function holidayFor(key){
+  for(var i=0;i<S.holidays.length;i++){
+    var h=S.holidays[i];
+    if(h.d===key)return h;
+    if(h.recur&&h.d.slice(5)===key.slice(5))return h;
+  }
+  return null;
+}
+
+function sevOf(m){return m>=60?'crit':(m>=15?'warn':'info')}
+function roundM(m){
+  var c=S.cfg,step=N(c.roundStep);
+  if(c.roundMode==='none'||step<=0)return m;
+  var g=N(c.roundGrace);
+  if(g>0){var down=((m%step)+step)%step; if(down<g)return m-down; if(step-down<g)return m+(step-down)}
+  if(c.roundMode==='up')return Math.ceil(m/step)*step;
+  if(c.roundMode==='down')return Math.floor(m/step)*step;
+  return Math.round(m/step)*step;
+}
+
+/* wider punch-to-day assignment windows, configurable per shift */
+window.assignKey=function(e,dt){
+  var base=dt.date,m=dt.min,prev=ds(addDays(base,-1));
+  var shp=shiftFor(e,prev),wp=winOf(shp),bp=N(shp.winBefore)||240,ap=N(shp.winAfter)||240;
+  if(isCross(shp)&&m+1440>=wp.st-bp&&m+1440<=wp.en+ap)return prev;
+  var sh=shiftFor(e,ds(base)),w=winOf(sh),b2=N(sh.winBefore)||240,a2=N(sh.winAfter)||240;
+  if(m>=w.st-b2&&m<=w.en+a2)return ds(base);
+  if(isCross(shp)&&m<=wp.en+ap)return prev;
+  return ds(base);
+};
+
+window.dayCalc=function(e,G,key){
+  var sh=shiftFor(e,key),d=pd(key),wd=d.getDay(),c=S.cfg;
+  var hol=holidayFor(key);
+  var off=sh.off.indexOf(wd)>=0;
+  var ps=(G[e.code]&&G[e.code][key])||[];
+  var w=winOf(sh),st=w.st,en=w.en;
+  if(c.ramadanOn&&c.ramadanFrom&&key>=c.ramadanFrom&&key<=c.ramadanTo)en-=N(c.ramadanMin);
+  var r={key:key,wd:wd,emp:e,shift:sh,holiday:hol,off:off,inMin:null,outMin:null,late:0,early:0,
+    worked:0,ot:0,otPaid:0,penDays:0,status:'',missing:false,punchCount:ps.length,perm:null,permMin:0,
+    exc:[],rawIn:null,rawOut:null,holidayName:hol?(hol.n||'عيد'):''};
+  var gl=N(sh.graceLate),ge=N(sh.graceEarly);
+  if(ps.length){
+    var mins=ps.map(function(p){return p.min}).sort(function(a,b){return a-b});
+    var rawIn=mins[0],rawOut=mins[mins.length-1];
+    r.rawIn=rawIn; r.rawOut=rawOut;
+    var inM=roundM(rawIn),outM=roundM(rawOut);
+    r.inMin=inM; r.outMin=outM;
+    if(ps.length===1){
+      r.missing=true;
+      if(!off&&!hol)r.late=Math.max(0,inM-st-gl);
+    } else {
+      if(c.pairMode==='pairs'){
+        var total=0;
+        for(var i=0;i+1<mins.length;i+=2)total+=Math.max(0,mins[i+1]-mins[i]);
+        r.worked=total;
+      } else {
+        var span=outM-inM;
+        var brk=(N(sh.breakMin)>0&&!off&&!hol&&span>=N(sh.breakAfter))?N(sh.breakMin):0;
+        r.worked=Math.max(0,span-brk);
+      }
+      if(!off&&!hol){
+        r.late=Math.max(0,inM-st-gl);
+        r.early=Math.max(0,en-outM-ge);
+      }
+      if(c.otEnabled){
+        if(off||hol){r.ot=r.worked}
+        else{
+          r.ot=Math.max(0,outM-en);
+          var cap=N(sh.otMaxDay)||N(c.otCapDay);
+          if(cap>0)r.ot=Math.min(r.ot,cap);
+          if(r.ot<N(c.ot))r.ot=0;
+        }
+        var mult=hol?N(c.otMultHoliday):(off?N(c.otMultRest):N(c.otMultNormal));
+        r.otPaid=Math.round(r.ot*mult);
+      }
+    }
+  }
+  var pr=permFor(e.code,key);
+  if(pr){
+    r.perm=pr;
+    if(pr.type==='day'){r.permMin=r.late+r.early;r.late=0;r.early=0}
+    else{
+      var left=N(pr.hours)*60,c1=Math.min(r.late,left);r.late-=c1;left-=c1;
+      var c2=Math.min(r.early,left);r.early-=c2;r.permMin=c1+c2;
+    }
+  }
+  var halfH=N(sh.halfH)||N(c.half),absH=N(sh.absentH);
+  var halfMin=halfH*60,absMin=absH*60;
+  if(!ps.length){
+    if(pr&&pr.type==='day')r.status='permDay';
+    else if(hol)r.status='holiday';
+    else if(off)r.status='off';
+    else{r.status='absent';r.exc.push({code:'ABSENT',sev:'crit',txt:'غياب من غير إذن'})}
+  } else {
+    if(r.missing){
+      r.status='missing';
+      r.exc.push({code:'MISSING',sev:'crit',txt:'بصمة واحدة بس (ناقص حضور أو انصراف)'});
+    } else if(absMin>0&&r.worked<absMin){
+      r.status='absent';r.exc.push({code:'ABSENT_SHORT',sev:'crit',txt:'ساعات أقل من حد الغياب'});
+    } else if(r.worked<halfMin){
+      r.status='half';r.early=0;
+      r.exc.push({code:'HALF',sev:'warn',txt:'ساعات أقل من '+halfH+' ساعات (نصف يوم)'});
+    } else if(r.late>0){
+      r.status='late';r.exc.push({code:'LATE',sev:sevOf(r.late),txt:'تأخير '+r.late+' دقيقة'});
+    } else if(r.early>0){
+      r.status='early';r.exc.push({code:'EARLY',sev:sevOf(r.early),txt:'انصراف مبكر '+r.early+' دقيقة'});
+    } else r.status='ok';
+    if(r.late>0&&r.status!=='late')r.exc.push({code:'LATE',sev:sevOf(r.late),txt:'تأخير '+r.late+' دقيقة'});
+    if(r.early>0&&r.status!=='early')r.exc.push({code:'EARLY',sev:sevOf(r.early),txt:'انصراف مبكر '+r.early+' دقيقة'});
+    if(hol){r.status='workedHoliday';r.exc.push({code:'WORK_HOLIDAY',sev:'info',txt:'شغل في '+(r.holidayName||'عيد')})}
+    else if(off){r.status='workedOff';r.exc.push({code:'WORK_REST',sev:'info',txt:'شغل في يوم راحة'})}
+    if(r.ot>0)r.exc.push({code:'OT',sev:'info',txt:'إضافي '+r.ot+' دقيقة'});
+  }
+  if(c.penEnabled){
+    var pl=Math.floor(r.late/N(c.penLateMin))*N(c.penLateUnit);
+    var pe=Math.floor(r.early/N(c.penEarlyMin))*N(c.penEarlyUnit);
+    r.penDays=Math.round((pl+pe)*100)/100;
+  }
+  S.penalties.forEach(function(p){
+    if(p.code===e.code&&p.date===key)r.penDays=Math.round((r.penDays+N(p.days))*100)/100;
+  });
+  return r;
+};
+
+window.monthCalc=function(e,G,y,m){
+  var n=daysInMonth(y,m),o={days:[],present:0,absent:0,off:0,half:0,missing:0,late:0,early:0,ot:0,
+    otPaid:0,penDays:0,worked:0,perms:0,permMin:0};
+  for(var d=1;d<=n;d++){
+    var r=dayCalc(e,G,y+'-'+pad2(m)+'-'+pad2(d));
+    o.days.push(r);
+    if(r.status==='absent')o.absent++;
+    if(r.status==='off'||r.status==='holiday')o.off++;
+    if(r.status==='half')o.half++;
+    if(r.status==='missing')o.missing++;
+    if(['ok','late','early','half','missing','workedOff','workedHoliday','permDay'].indexOf(r.status)>=0)o.present++;
+    if(r.perm){o.perms++;o.permMin+=r.permMin}
+    o.late+=r.late;o.early+=r.early;o.ot+=r.ot;o.otPaid+=r.otPaid;
+    o.penDays+=N(r.penDays);o.worked+=r.worked;
+  }
+  o.penDays=Math.round(o.penDays*100)/100;
+  return o;
+};
+
+/* ---------- exceptions page ---------- */
+function renderExceptions(){
+  var box=document.getElementById('excRows');if(!box)return;
+  var y=V.mY,m=V.mM,rows=[];
+  S.emps.forEach(function(e){
+    if(V.excDept&&e.dept!==V.excDept)return;
+    for(var d=1;d<=daysInMonth(y,m);d++){
+      var r=dayCalc(e,G,y+'-'+pad2(m)+'-'+pad2(d));
+      r.exc.forEach(function(x){
+        if(V.excSev&&x.sev!==V.excSev)return;
+        rows.push({date:r.key,emp:e,code:x.code,sev:x.sev,txt:x.txt});
+      });
+    }
+  });
+  rows.sort(function(a,b){return a.date<b.date?-1:(a.date>b.date?1:0)});
+  var crit=rows.filter(function(r){return r.sev==='crit'}).length;
+  var warn=rows.filter(function(r){return r.sev==='warn'}).length;
+  var cnt=document.getElementById('excCnt');
+  if(cnt)cnt.textContent=rows.length+' استثناء · '+crit+' حرج · '+warn+' تحذير';
+  var sevTxt={crit:'حرج',warn:'تحذير',info:'ملاحظة'};
+  var sevCls={crit:'r',warn:'a',info:'n'};
+  box.innerHTML=rows.length?rows.slice(0,400).map(function(r){
+    return '<tr><td class="n">'+dfmt(r.date)+'</td><td>'+esc(r.emp.name)+'</td><td class="dept">'+esc(r.emp.dept)+'</td>'+
+      '<td><span class="chip '+sevCls[r.sev]+'">'+sevTxt[r.sev]+'</span></td><td>'+esc(r.txt)+'</td></tr>';
+  }).join(''):'<tr><td colspan="5" class="zero">مفيش استثناءات في الشهر ده</td></tr>';
+}
+
+/* ---------- penalties page ---------- */
+function renderPenalties(){
+  var box=document.getElementById('penRows');if(!box)return;
+  var y=V.mY,m=V.mM,rows=[];
+  S.emps.forEach(function(e){
+    var o=monthCalc(e,G,y,m);
+    if(o.late||o.early||o.penDays)rows.push({e:e,o:o});
+  });
+  rows.sort(function(a,b){return b.o.penDays-a.o.penDays});
+  var tot=rows.reduce(function(s,r){return s+r.o.penDays},0);
+  var c=document.getElementById('penTot');if(c)c.textContent='إجمالي الخصم: '+Math.round(tot*100)/100+' يوم';
+  box.innerHTML=rows.length?rows.map(function(r){
+    return '<tr><td>'+esc(r.e.name)+'</td><td class="dept">'+esc(r.e.dept)+'</td>'+
+      '<td class="n">'+r.o.late+'</td><td class="n">'+r.o.early+'</td>'+
+      '<td class="n">'+r.o.penDays+'</td></tr>';
+  }).join(''):'<tr><td colspan="5" class="zero">مفيش تأخير أو انصراف مبكر في الشهر ده</td></tr>';
+  var list=document.getElementById('penList');
+  if(list){
+    list.innerHTML=S.penalties.length?S.penalties.slice().sort(function(a,b){return a.date<b.date?1:-1}).slice(0,50).map(function(p){
+      var e=S.emps.filter(function(x){return x.code===p.code})[0];
+      return '<tr><td class="n">'+dfmt(p.date)+'</td><td>'+esc(e?e.name:p.code)+'</td><td class="n">'+N(p.days)+'</td><td>'+esc(p.reason||'')+
+        ' <b style="cursor:pointer;color:var(--bad)" data-pendel="'+p.id+'">✕</b></td></tr>';
+    }).join(''):'<tr><td colspan="4" class="zero">مفيش جزاءات يدوية</td></tr>';
+  }
+}
+
+/* ---------- settings extras ---------- */
+function renderExtras(){
+  var c=S.cfg;
+  function set(id,v){var el=document.getElementById(id);if(el)el.value=v}
+  set('vRoundMode',c.roundMode);set('vRoundStep',c.roundStep);set('vRoundGrace',c.roundGrace);
+  set('vPairMode',c.pairMode);
+  set('vOtEnabled',c.otEnabled?1:0);set('vOtMin',c.ot);set('vOtCap',c.otCapDay);
+  set('vOtMultN',c.otMultNormal);set('vOtMultH',c.otMultHoliday);set('vOtMultR',c.otMultRest);
+  set('vPenEnabled',c.penEnabled?1:0);set('vPenLateMin',c.penLateMin);set('vPenLateUnit',c.penLateUnit);
+  set('vPenEarlyMin',c.penEarlyMin);set('vPenEarlyUnit',c.penEarlyUnit);
+  set('vRamOn',c.ramadanOn?1:0);set('vRamFrom',c.ramadanFrom);set('vRamTo',c.ramadanTo);set('vRamMin',c.ramadanMin);
+  var t=document.getElementById('vShiftAdv');
+  if(t){
+    t.innerHTML=S.shifts.map(function(s){
+      function inp(f,val,min,max,step,w){
+        return '<td class="n"><input class="inl" type="number" data-sa="'+s.id+'" data-f="'+f+'" value="'+val+'" min="'+(min||0)+'" max="'+(max||999)+'" step="'+(step||1)+'" style="width:'+(w||64)+'px"></td>';
+      }
+      return '<tr><td>'+esc(s.name)+'</td>'+inp('graceLate',s.graceLate,0,180)+inp('graceEarly',s.graceEarly,0,180)+
+        inp('breakMin',s.breakMin,0,240)+inp('breakAfter',s.breakAfter,0,720)+inp('halfH',s.halfH,0,12,0.5)+inp('absentH',s.absentH,0,12,0.5)+
+        inp('winBefore',s.winBefore,0,720)+inp('winAfter',s.winAfter,0,720)+inp('otMaxDay',s.otMaxDay,0,600)+'</tr>';
+    }).join('');
+  }
+  var h=document.getElementById('vAudit');
+  if(h){
+    h.innerHTML=S.audit.length?S.audit.slice(0,30).map(function(a){
+      return '<tr><td class="n">'+esc(a.ts)+'</td><td>'+esc(a.action)+'</td><td>'+esc(a.detail)+'</td></tr>';
+    }).join(''):'<tr><td colspan="3" class="zero">مفيش تعديلات مسجلة</td></tr>';
+  }
+}
+
+/* ---------- wiring ---------- */
+function bind(){
+  document.querySelectorAll('nav button').forEach(function(b){
+    var s=b.getAttribute('data-s');
+    if(s==='exceptions'||s==='penalties'){
+      b.onclick=function(){show(s);if(s==='exceptions')renderExceptions();else renderPenalties()};
+    }
+  });
+  var e1=document.getElementById('excDept');if(e1)e1.onchange=function(){V.excDept=this.value;renderExceptions()};
+  var e2=document.getElementById('excSev');if(e2)e2.onchange=function(){V.excSev=this.value;renderExceptions()};
+  var p1=document.getElementById('penAdd');
+  if(p1)p1.onclick=function(){
+    var code=document.getElementById('penEmp').value,date=parseDMY(document.getElementById('penDate').value)||'';
+    var days=N(document.getElementById('penDays').value);
+    if(!code||!date||!days)return;
+    S.penalties.push({id:'p'+Date.now(),code:code,date:date,days:days,reason:(document.getElementById('penReason').value||'').trim()});
+    audit('جزاء يدوي','موظف '+code+' يوم '+date+' خصم '+days+' يوم');
+    save();MCACHE={};renderPenalties();
+  };
+  var pl=document.getElementById('penList');
+  if(pl)pl.addEventListener('click',function(ev){
+    var id=ev.target.getAttribute('data-pendel');if(!id)return;
+    S.penalties=S.penalties.filter(function(p){return p.id!==id});
+    audit('حذف جزاء','الجزاء '+id);save();MCACHE={};renderPenalties();
+  });
+  var sv=document.getElementById('vSave');
+  if(sv)sv.onclick=function(){
+    var c=S.cfg;
+    c.roundMode=document.getElementById('vRoundMode').value;
+    c.roundStep=N(document.getElementById('vRoundStep').value);
+    c.roundGrace=N(document.getElementById('vRoundGrace').value);
+    c.pairMode=document.getElementById('vPairMode').value;
+    c.otEnabled=+document.getElementById('vOtEnabled').value;
+    var om=document.getElementById('vOtMin');if(om)c.ot=N(om.value);
+    c.otCapDay=N(document.getElementById('vOtCap').value);
+    c.otMultNormal=N(document.getElementById('vOtMultN').value)||1;
+    c.otMultHoliday=N(document.getElementById('vOtMultH').value)||2;
+    c.otMultRest=N(document.getElementById('vOtMultR').value)||2;
+    c.penEnabled=+document.getElementById('vPenEnabled').value;
+    c.penLateMin=N(document.getElementById('vPenLateMin').value)||15;
+    c.penLateUnit=N(document.getElementById('vPenLateUnit').value);
+    c.penEarlyMin=N(document.getElementById('vPenEarlyMin').value)||15;
+    c.penEarlyUnit=N(document.getElementById('vPenEarlyUnit').value);
+    c.ramadanOn=+document.getElementById('vRamOn').value;
+    c.ramadanFrom=document.getElementById('vRamFrom').value.trim();
+    c.ramadanTo=document.getElementById('vRamTo').value.trim();
+    c.ramadanMin=N(document.getElementById('vRamMin').value);
+    audit('تعديل سياسات','تحديث إعدادات الحساب');
+    save();refresh();MCACHE={};renderExtras();
+    var ok=document.getElementById('vSaved');if(ok){ok.style.display='inline-block';setTimeout(function(){ok.style.display='none'},1800)}
+  };
+  var sa=document.getElementById('vShiftAdv');
+  if(sa)sa.addEventListener('change',function(ev){
+    var id=ev.target.getAttribute('data-sa'),f=ev.target.getAttribute('data-f');
+    if(!id||!f)return;
+    var s=S.shifts.filter(function(x){return x.id===id})[0];if(!s)return;
+    s[f]=N(ev.target.value);
+    audit('تعديل شفت',s.name+' · '+f+' = '+s[f]);
+    save();MCACHE={};refresh();
+  });
+  var seed=document.getElementById('vSeed');
+  if(seed)seed.onclick=function(){
+    var H=[['2026-01-07','عيد الميلاد المجيد',1],['2026-01-25','عيد الشرطة وثورة 25 يناير',1],
+      ['2026-03-19','عيد الفطر',0],['2026-03-20','عيد الفطر',0],['2026-03-21','عيد الفطر',0],['2026-03-22','عيد الفطر',0],['2026-03-23','عيد الفطر',0],
+      ['2026-04-13','شم النسيم',0],['2026-04-25','عيد تحرير سيناء',1],['2026-05-07','عيد العمال',1],
+      ['2026-05-26','يوم عرفة',0],['2026-05-27','عيد الأضحى',0],['2026-05-28','عيد الأضحى',0],['2026-05-29','عيد الأضحى',0],['2026-05-30','عيد الأضحى',0],['2026-05-31','عيد الأضحى',0],
+      ['2026-06-18','رأس السنة الهجرية',0],['2026-07-02','ثورة 30 يونيو',1],['2026-07-23','ثورة 23 يوليو',1],
+      ['2026-08-27','المولد النبوي',0],['2026-10-06','عيد القوات المسلحة',1]];
+    var added=0;
+    H.forEach(function(h){
+      if(!S.holidays.some(function(x){return x.d===h[0]})){S.holidays.push({d:h[0],n:h[1],recur:!!h[2]});added++}
+    });
+    audit('أعياد','إضافة قايمة الأعياد المصرية 2026 ('+added+' يوم)');
+    save();MCACHE={};renderExtras();
+    if(typeof renderSettings==='function')renderSettings();
+  };
+  var bk=document.getElementById('vBackup');
+  if(bk)bk.onclick=function(){
+    download('attendance-backup-'+dkey(new Date())+'.json',JSON.stringify(S,null,1));
+  };
+  var rs=document.getElementById('vRestore');
+  if(rs)rs.onchange=function(){
+    var f=this.files&&this.files[0];if(!f)return;
+    var rd=new FileReader();
+    rd.onload=function(){
+      try{
+        var o=JSON.parse(String(rd.result));
+        if(!o||!o.emps)throw new Error('ملف غير صالح');
+        S=o;migrate();save();refresh();defaults();
+        renderEmployees();renderDaily();renderMonthly();renderGrid();renderPerms();renderSettings();renderExtras();
+        alert('تم استرجاع النسخة الاحتياطية: '+S.emps.length+' موظف، '+S.punches.length+' بصمة');
+      }catch(err){alert('مش قادر أقرا الملف: '+(err.message||err))}
+    };
+    rd.readAsText(f,'utf-8');
+  };
+}
+
+migrate();
+bind();
+refresh();
+renderExceptions();renderPenalties();renderExtras();
+window.V2={migrate:migrate,renderExceptions:renderExceptions,renderPenalties:renderPenalties,renderExtras:renderExtras,audit:audit,roundM:roundM};
+})();
+
 </script>
 </body>
 </html>
